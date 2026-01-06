@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>SKYBLOCK – Test</title>
+<style>
+body{font-family:Arial;background:#111;color:#eee;margin:0}
+header{background:linear-gradient(90deg,#00c6ff,#0072ff);padding:30px;text-align:center}
+header h1{font-size:60px;margin:0}
+.container{max-width:900px;margin:30px auto;padding:20px}
+.question{background:#1c1c1c;padding:15px;margin-bottom:20px;border-left:6px solid #0072ff;border-radius:6px}
+button{background:#0072ff;color:#fff;border:none;padding:15px 25px;font-size:16px;border-radius:6px;cursor:pointer}
+#result{font-size:24px;text-align:center;margin-top:30px;color:#00c6ff}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SKYBLOCK</h1>
+<p>Losowy test – 10 pytań</p>
+</header>
+
+<div class="container">
+<form id="quiz"></form>
+<div style="text-align:center">
+<button type="button" onclick="check()">Zakończ test</button>
+</div>
+<div id="result"></div>
+</div>
+
+<script>
+const questions = [
+{q:"Wulgaryzmy", a:["Warn","Mute 30m","Mute 1h","Kick","Ban 30m","Ban 1h"], c:1},
+{q:"Groźby", a:["Ban 1h","Kick","Perm ban","Ban 7d","Mute 30m","Mute 1h","Ban 30d"], c:4},
+{q:"Prowokacja", a:["Ban 1h","Kick","Mute 3h","Mute 15m","Mute 30m","Mute 1h","Nic"], c:4},
+{q:"Flood", a:["Warn","Mute 30m","Mute 15m","Upomnienie","Mute 3h","Mute 1h"], c:1},
+{q:"Caps Lock", a:["Mute 15m","Kick","Perm ban","Ban 30m","Mute 30m","Mute 1h","Mute 10m"], c:4},
+{q:"Spam", a:["Mute 15m","Kick","Perm ban","Ban 30m","Mute 10m","Mute 1h","Mute 30m"], c:6},
+{q:"Zaśmiecanie chatu", a:["Mute 15m","Kick","Upomnienie","Ban 30m","Mute 10m","Mute 1h","Mute 30m"], c:6},
+{q:"Wywołanie spamu", a:["Mute 15m","Kick","Mute 10m","Ban 30m","Mute 30m","Mute 1h"], c:4},
+{q:"Proszenie o rangi", a:["Ban 1h","Kick","Mute 10m","Ban 5d","Mute 30m","Mute 1h"], c:4},
+{q:"Mowa nienawiści", a:["Ban 3d","Kick","Perm ban","Ban 3h","Mute 30m","Mute 3h","Mute 1h"], c:5},
+{q:"Reklama skryptu", a:["Mute 15m","Kick","Mute 30m","Ban 5d","Ban 2h","Mute 3h","Mute 6h"], c:6},
+{q:"Reklama kanału", a:["Mute 6h","Mute 3h","Mute 1h","Mute 30m","Ban 1d","Ban 3d","Perm ban"], c:0},
+{q:"Zaśmiecanie /ah", a:["Mute 30m","Mute 1h","Ban 1d","Ban 12h","Nic","Mute 6h","Mute 3h"], c:3},
+{q:"Próba przekupstwa", a:["Mute 30m","Mute 1h","Mute 3h","Mute 6h","Ban 5d","Ban 7d","Ban 14d"], c:6},
+{q:"Oszustwo /ah", a:["Mute 30m","Mute 1h","Ban 1d","Ban 3d","Ban 12h","Mute 6h","Ban 14d"], c:3},
+{q:"Wulgarne nazwy /ah", a:["Mute 30m","Ban 12h","Ban 1d","Ban 3d","Mute 1h","Mute 6h","Ban 14d"], c:1},
+{q:"Pisanie na helpop", a:["Kick","Mute 30m","Mute 1h","Ban 30m","Mute 6h","Mute 8h","Ban 1h"], c:3},
+{q:"Spam helpop", a:["Kick-ban 1h","Mute 30m–6h","Mute 30m-kick","Mute 1h-ban 1h","Ban 1h–1d","Kick-mute 1h","Ban 1h–12h"], c:0},
+{q:"Utrudnianie pracy adminom", a:["Mute 1h–Ban 3d","Mute 3h–Ban 1d","Kick–Ban 1d","Kick–Mute 6h–Ban 12h","Ban 1h–5d"], c:2},
+{q:"Obraza serwera", a:["Mute 30m","Mute 1–24h","Ban 12h","Ban 1d","Ban 3d","Mute 6h"], c:1},
+{q:"Oszustwo QR", a:["Ban 3d","Mute 8h","Perm ban","Ban 14d","Ban 20d","Mute 1–24h","Ban 7d"], c:2},
+{q:"Dane osobowe", a:["Mute 6h","Kick","Perm ban","Ban 20d","Ban 7d","Ban 30d","Mute 24h"], c:2},
+{q:"Reklama serwera", a:["Mute 3h","Kick","Perm ban","Mute 8h","Ban 14d","Ban 7d","Mute 24h"], c:2},
+{q:"Podszywanie się", a:["Mute 3h","Kick","Perm ban","Mute 8h","Ban 14d","Ban 7d","Mute 24h"], c:2}
+];
+
+questions.sort(()=>Math.random()-0.5);
+const selected = questions.slice(0,10);
+const quiz = document.getElementById("quiz");
+
+selected.forEach((x,i)=>{
+    const d=document.createElement("div");
+    d.className="question";
+    d.innerHTML=`<h3>${i+1}. ${x.q}</h3>`+
+    x.a.map((t,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}) ${t}</label><br>`).join("");
+    quiz.appendChild(d);
+});
+
+function check(){
+    let good=0;
+    selected.forEach((x,i)=>{
+        const r=document.querySelector('input[name="q'+i+'"]:checked');
+        if(r && parseInt(r.value)===x.c) good++;
+    });
+    const p=Math.round(good/selected.length*100);
+    document.getElementById("result").innerHTML=`Wynik: <b>${good}/${selected.length}</b><br>Skuteczność: <b>${p}%</b>`;
+}
+</script>
+
+</body>
+</html>
